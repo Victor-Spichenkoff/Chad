@@ -25,6 +25,36 @@ public static class AddSwaggerExtension
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen(c =>
         {
+            c.AddSecurityDefinition("ProfileId", new OpenApiSecurityScheme
+            {
+                Name = "x-profile-id",
+                Type = SecuritySchemeType.ApiKey,
+                In = ParameterLocation.Header,
+                Description = "Informe profile ID (GUID)"
+            });
+
+            c.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+            {
+                [new OpenApiSecuritySchemeReference("ProfileId", document)] =
+                    new List<string>()
+            });
+
+            // c.AddSecurityRequirement(new OpenApiSecurityRequirement()
+            // {
+            //     {
+            //         new OpenApiSecurityScheme()
+            //         {
+            //             Reference = new OpenApiReference
+            //             {
+            //                 Type = ReferenceType.SecurityScheme,
+            //                 Id = "ProfileId"
+            //             }
+            //         },
+            //         Array.Empty<string>()
+            //     }
+            // });
+
+
             c.SwaggerDoc("v1", new OpenApiInfo()
             {
                 Title = "Chad API",
@@ -37,15 +67,35 @@ public static class AddSwaggerExtension
                 License = new OpenApiLicense { Name = "Propriedade Reservada VSS" }
             });
 
+
+
+            // c.AddSecurityRequirement(new OpenApiSecurityRequirement
+            // {
+            //     {
+            //         new OpenApiSecurityScheme
+            //         {
+            //             Reference = new OpenApiReference
+            //             {
+            //                 Type = ReferenceType.SecurityScheme,
+            //                 Id = "ProfileId"
+            //             }
+            //         },
+            //         Array.Empty<string>()
+            //     }
+            // });
+
+
             // Novas versões:
-            c.SwaggerDoc("v2", new OpenApiInfo
-            {
-                Title = "Chad API V2",
-                Version = "v2",
-                Description = "API Genérica (Nova Versão)",
-                Contact = new OpenApiContact { Name = "Victor Spichenkoff", Email = "victor.ss.jobs@gmail.com" },
-                License = new OpenApiLicense { Name = "Propriedade Reservada VSS" }
-            });
+            // c.SwaggerDoc("v2", new OpenApiInfo
+            // {
+            //     Title = "Chad API V2",
+            //     Version = "v2",
+            //     Description = "API Genérica (Nova Versão)",
+            //     Contact = new OpenApiContact { Name = "Victor Spichenkoff", Email = "victor.ss.jobs@gmail.com" },
+            //     License = new OpenApiLicense { Name = "Propriedade Reservada VSS" }
+            // });
+
+            // c.OperationFilter<SwaggerAuthorizeOperationFilter>();
         });
 
         return services;

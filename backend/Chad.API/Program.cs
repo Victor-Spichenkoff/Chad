@@ -57,3 +57,5 @@ app.MapControllers();
 DeveloperExtensions.ConfigureAppBeforeRun(app);
 
 app.Run();
+
+public partial class Program { }

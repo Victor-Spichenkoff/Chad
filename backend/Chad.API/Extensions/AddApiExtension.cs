@@ -1,11 +1,10 @@
-﻿using Chad.API.Extensions;
-
-namespace Chad.API.Extensions;
+﻿namespace Chad.API.Extensions;
 
 public static class AddApiExtension
 {
     public static IServiceCollection AddApiServices(this IServiceCollection services)
     {
+        services.AddAllScopedServicesWithInterface();
         services.AddSwagger();
 
         services.AddCors(options =>
