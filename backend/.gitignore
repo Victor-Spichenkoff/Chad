@@ -1,0 +1,83 @@
+# Development (Descomentar caso preciso)
+VSS_PERSONAL/
+DeveloperExtensions.Local.cs
+DB/
+
+
+# .NET Core
+*.swp
+*.*~
+project.lock.json
+.DS_Store
+*.pyc
+
+# Visual Studio Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# User-specific files (MonoDevelop/Xamarin Studio)
+*.userprefs
+
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Ww]in32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+
+# Visual Studio 2015/2017/2019/2022 cache/options directory
+.vs/
+# Backup files for converted projects
+_UpgradeReport_Files/
+# Backup files for converted projects
+Backup*/
+# Upgrade log for converted projects
+UpgradeLog*.XML
+UpgradeLog*.htm
+# Service Fabric backup files
+ApplicationInstanceId/
+# Liberty backup files
+LibertyLog/
+# Strong name key files
+*.snk
+
+# Custom: Temporary Uploads and Test Scripts
+**/wwwroot/uploads/
+test_endpoints.py
+*.pdf
+build_output.txt
+msbuild.log
+
+# Default ignored files
+**/shelf/*
+**/workspace.xml
+**/.idea/*
+# Rider ignored files
+**/.idea.Motora.iml
+**/projectSettingsUpdater.xml
+**/modules.xml
+**/contentModel.xml
+# Editor-based HTTP Client requests
+**/httpRequests/
+# Datasource local storage ignored files
+**/dataSources/
+**/dataSources.local.xml
+**/appsettings.Local.json
