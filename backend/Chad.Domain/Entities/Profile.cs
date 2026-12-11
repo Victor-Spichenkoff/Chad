@@ -4,7 +4,9 @@ namespace Chad.Domain.Entities;
 
 public class Profile: BaseEntity
 {
-    public string Name { get; private set; }
+    public string Name { get; private set; } = null!;
+
+    public Profile() { }
 
     public Profile(string name)
     {

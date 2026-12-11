@@ -6,7 +6,9 @@ namespace Chad.Domain.Entities;
 public class User: BaseEntity
 {
     public Email Email { get; protected set; }
-    public string PasswordHash { get; protected set; }
+    public string PasswordHash { get; protected set; } = null!;
+
+    public User() { }
 
     public User(Email email, string passwordHash)
     {
