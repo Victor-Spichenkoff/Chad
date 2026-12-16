@@ -180,6 +180,9 @@ namespace Chad.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Name")
+                        .IsUnique();
+
                     b.ToTable("Profiles", (string)null);
                 });
 
