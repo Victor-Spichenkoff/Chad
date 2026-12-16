@@ -15,12 +15,12 @@ public class AppExceptionHandler : IExceptionHandler
 
     private static readonly Dictionary<Type, (int, string)> StatusCodeMap = new()
     {
-        [typeof(NotFoundException)] = (StatusCodes.Status404NotFound, "Recurso não encontrado" ),
-        [typeof(BadRequestException)] = (StatusCodes.Status400BadRequest, "Erro na requisição" ),
-        [typeof(UnauthorizedAccessException)] = (StatusCodes.Status401Unauthorized, "Não autorizado" ),
-        [typeof(ForbiddenException)] = (StatusCodes.Status403Forbidden, "Acesso proibido" ),
-        [typeof(UnprocessableEntity)] = (StatusCodes.Status422UnprocessableEntity, "Entidade improcessável" ),
-        [typeof(ConflictException)] = (StatusCodes.Status409Conflict, "Conflito" ),
+        [typeof(NotFoundException)] = (StatusCodes.Status404NotFound, "Recurso não encontrado"),
+        [typeof(BadRequestException)] = (StatusCodes.Status400BadRequest, "Erro na requisição"),
+        [typeof(UnauthorizedException)] = (StatusCodes.Status401Unauthorized, "Não autorizado"),
+        [typeof(ForbiddenException)] = (StatusCodes.Status403Forbidden, "Acesso proibido"),
+        [typeof(UnprocessableEntity)] = (StatusCodes.Status422UnprocessableEntity, "Entidade improcessável"),
+        [typeof(ConflictException)] = (StatusCodes.Status409Conflict, "Conflito"),
     };
 
 
@@ -36,21 +36,35 @@ public class AppExceptionHandler : IExceptionHandler
 
         httpContext.Response.StatusCode = statusCode;
 
+        // adicionar depois de statusCode + title:
+        var problemDetails = new ProblemDetails
+        {
+            Status = statusCode,
+            Title = title,
+            Detail = exception.Message,
+            Instance = httpContext.Request.Path,
+        };
+
+
         // automatiza tudo
         // content-type = application/problem+json (alguns clientes usam)
         // type adequado no ProblemaDetails (default do RFC)
         // adiciona configs vindas do AddProblemDetails
-        return await _problemDetailsService.TryWriteAsync(new ProblemDetailsContext
+        var result = await _problemDetailsService.TryWriteAsync(new ProblemDetailsContext
         {
             HttpContext = httpContext,
             Exception = exception,
-            ProblemDetails = new ProblemDetails
-            {
-                Status = statusCode,
-                Title = title,
-                Detail = exception.Message,
-                Instance = httpContext.Request.Path
-            }
+            ProblemDetails = problemDetails
         });
+
+        // IMPORTANTE: Se o TryWriteAsync falhar, escreve manualmente (Bug silencioso)
+        if (!result)
+        {
+            problemDetails.Type = "https://tools.ietf.org/html/rfc9110";
+            await httpContext.Response.WriteAsJsonAsync(problemDetails, cancellationToken);
+        }
+
+        // garante que o próximo handler não precise ser usado
+        return true;
     }
 }
