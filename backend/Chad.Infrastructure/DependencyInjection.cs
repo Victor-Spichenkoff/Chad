@@ -16,3 +16,5 @@ public static class DependencyInjection
         return services;
     }
 }
+
+public partial class InfrastructureAssembly{}

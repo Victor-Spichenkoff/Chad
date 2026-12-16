@@ -13,6 +13,12 @@ public abstract class BaseEntity
         IsDeleted = false;
     }
 
+
+    public void MarkUpdatedToNow()
+    {
+        UpdatedAt = DateTime.UtcNow;
+    }
+
     public void Delete()
     {
         IsDeleted = true;

@@ -1,8 +1,8 @@
 ﻿using Chad.Domain.Entities;
-
-namespace Chad.Infrastructure;
-
 using Microsoft.EntityFrameworkCore;
+
+namespace Chad.Infrastructure.Extensions;
+
 
 public static class DbSetExtensions
 {
@@ -32,6 +32,7 @@ public static class DbSetExtensions
     public static async Task<T> UpdateAsync<T>(this DbContext context, T entity, CancellationToken ct = default)
         where T : BaseEntity
     {
+        entity.MarkUpdatedToNow();
         var result = context.Update(entity);
         await context.SaveChangesAsync(ct);
         return result.Entity;

@@ -12,7 +12,14 @@ public class Profile: BaseEntity
     {
         if(string.IsNullOrWhiteSpace(name))
             throw new BadRequestException("Profile cannot be null or empty.");
-        
+
+        Name = name;
+    }
+
+    public void Update(string name)
+    {
+        if(string.IsNullOrWhiteSpace(name))
+            throw new BadRequestException("Profile cannot be null or empty.");
         Name = name;
     }
 }

@@ -1,0 +1,79 @@
+﻿@name =Dev_Teste
+
+### 2. Criar
+POST {{host}}/Profile
+Content-Type: application/json
+
+{
+    "name": "{{name}}"
+}
+
+> {%
+    client.global.set("id", response.body.id);
+    client.global.set("name", response.body.name);
+
+    client.test("Deve retornar com ID", () => {
+        client.assert(response.body.id != null)
+    });
+%}
+
+
+### 3. Get ME
+GET {{host}}/Profile/Me
+Content-Type: application/json
+x-profile-id: {{id}}
+
+
+> {%
+
+    client.test("Deve retornar com Nome correto", () => {
+        client.assert(response.body.name == client.global.get("name"))
+    });
+%}
+
+### 4. Update Name
+PUT {{host}}/Profile
+Content-Type: application/json
+
+{
+    "name": "Novo_Nome"
+}
+
+> {%
+    client.global.set("new_name", "Novo_Nome");
+
+%}
+
+### 5. Get ME - Novo nome
+GET {{host}}/Profile/Me
+Content-Type: application/json
+x-profile-id: {{id}}
+
+
+> {%
+    console.log(response.body.name)
+    console.log(client.global.get("new_name"))
+    client.test("Deve retornar com Nome correto e ATUALIZADO", () => {
+        client.assert(response.body.name == client.global.get("new_name"))
+    });
+%}
+
+
+### 6. DELETE
+DELETE {{host}}/Profile/Me
+Content-Type: application/json
+x-profile-id: {{id}}
+
+
+### 7. Deve retornar 404 após apagar
+GET {{host}}/Profile/Me
+Content-Type: application/json
+x-profile-id: {{id}}
+
+
+> {%
+
+    client.test("Deve retornar 404", () => {
+        client.assert(response.status == 404)
+    });
+%}
