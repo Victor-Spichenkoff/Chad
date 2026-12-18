@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Chad.Infrastructure.Migrations
 {
     [DbContext(typeof(ChadDbContext))]
-    [Migration("20261216232430_AddUniqueContraintToProfile")]
-    partial class AddUniqueContraintToProfile
+    [Migration("20261218221158_RenameApiKey")]
+    partial class RenameApiKey
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -122,10 +122,6 @@ namespace Chad.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("ApiKey")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
                     b.Property<string>("BaseUrl")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -133,10 +129,17 @@ namespace Chad.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("EncryptedApiKey")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("IsDeleted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsUserExclusive")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("ModelLabel")
@@ -151,10 +154,23 @@ namespace Chad.Infrastructure.Migrations
                         .HasColumnType("INTEGER")
                         .HasDefaultValue(0);
 
+                    b.Property<Guid>("ProfileId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("ProfileId1")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ModelLabel")
+                        .IsUnique();
+
+                    b.HasIndex("ProfileId");
+
+                    b.HasIndex("ProfileId1");
 
                     b.ToTable("Models", null, t =>
                         {
@@ -206,7 +222,7 @@ namespace Chad.Infrastructure.Migrations
                     b.HasOne("Chad.Domain.Entities.Model", "DefaultModel")
                         .WithMany()
                         .HasForeignKey("DefaultModelId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.SetNull)
                         .IsRequired();
 
                     b.HasOne("Chad.Domain.Entities.Profile", "Profile")
@@ -248,6 +264,21 @@ namespace Chad.Infrastructure.Migrations
                     b.Navigation("Parent");
 
                     b.Navigation("UsedModel");
+                });
+
+            modelBuilder.Entity("Chad.Domain.Entities.Model", b =>
+                {
+                    b.HasOne("Chad.Domain.Entities.Profile", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .IsRequired();
+
+                    b.HasOne("Chad.Domain.Entities.Profile", "Profile")
+                        .WithMany()
+                        .HasForeignKey("ProfileId1");
+
+                    b.Navigation("Profile");
                 });
 
             modelBuilder.Entity("Chad.Domain.Entities.Conversation", b =>

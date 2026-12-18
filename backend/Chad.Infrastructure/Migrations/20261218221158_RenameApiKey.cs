@@ -5,24 +5,24 @@
 namespace Chad.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class AddUniqueContraintToProfile : Migration
+    public partial class RenameApiKey : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.CreateIndex(
-                name: "IX_Profiles_Name",
-                table: "Profiles",
-                column: "Name",
-                unique: true);
+            migrationBuilder.RenameColumn(
+                name: "ApiKey",
+                table: "Models",
+                newName: "EncryptedApiKey");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropIndex(
-                name: "IX_Profiles_Name",
-                table: "Profiles");
+            migrationBuilder.RenameColumn(
+                name: "EncryptedApiKey",
+                table: "Models",
+                newName: "ApiKey");
         }
     }
 }

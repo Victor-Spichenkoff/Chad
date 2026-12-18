@@ -24,7 +24,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="HTTP\" />
+      <Folder Include="DB\Keys\" />
     </ItemGroup>
 
 </Project>

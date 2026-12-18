@@ -1,0 +1,22 @@
+
+### 2. Criar
+POST {{host}}/Profile
+Content-Type: application/json
+
+{
+    "baseUrl": "http://teste.com",
+    "modelName": "zklfasd_3lkne",
+    "modelLabel": "Meu Modelo de teste",
+    "apiKey": "key 1",
+    "priority": 0
+}
+> {%
+    client.global.set("id", response.body.id);
+    client.global.set("name", response.body.name);
+
+    client.test("Deve retornar com ID", () => {
+        client.assert(response.body.id != null)
+    });
+%}
+
+

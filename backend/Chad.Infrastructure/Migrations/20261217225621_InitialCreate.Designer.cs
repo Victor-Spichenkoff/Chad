@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Chad.Infrastructure.Migrations
 {
     [DbContext(typeof(ChadDbContext))]
-    [Migration("20261211151958_AddBaseEntitites")]
-    partial class AddBaseEntitites
+    [Migration("20261217225621_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -139,6 +139,9 @@ namespace Chad.Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("IsUserExclusive")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("ModelLabel")
                         .HasColumnType("TEXT");
 
@@ -151,10 +154,23 @@ namespace Chad.Infrastructure.Migrations
                         .HasColumnType("INTEGER")
                         .HasDefaultValue(0);
 
+                    b.Property<Guid>("ProfileId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("ProfileId1")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ModelLabel")
+                        .IsUnique();
+
+                    b.HasIndex("ProfileId");
+
+                    b.HasIndex("ProfileId1");
 
                     b.ToTable("Models", null, t =>
                         {
@@ -183,6 +199,9 @@ namespace Chad.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Name")
+                        .IsUnique();
+
                     b.ToTable("Profiles", (string)null);
                 });
 
@@ -203,7 +222,7 @@ namespace Chad.Infrastructure.Migrations
                     b.HasOne("Chad.Domain.Entities.Model", "DefaultModel")
                         .WithMany()
                         .HasForeignKey("DefaultModelId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.SetNull)
                         .IsRequired();
 
                     b.HasOne("Chad.Domain.Entities.Profile", "Profile")
@@ -245,6 +264,21 @@ namespace Chad.Infrastructure.Migrations
                     b.Navigation("Parent");
 
                     b.Navigation("UsedModel");
+                });
+
+            modelBuilder.Entity("Chad.Domain.Entities.Model", b =>
+                {
+                    b.HasOne("Chad.Domain.Entities.Profile", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .IsRequired();
+
+                    b.HasOne("Chad.Domain.Entities.Profile", "Profile")
+                        .WithMany()
+                        .HasForeignKey("ProfileId1");
+
+                    b.Navigation("Profile");
                 });
 
             modelBuilder.Entity("Chad.Domain.Entities.Conversation", b =>

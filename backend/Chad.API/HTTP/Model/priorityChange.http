@@ -1,0 +1,98 @@
+﻿### 1. Criar  P-2
+POST {{host}}/Model
+Content-Type: application/json
+
+{
+    "baseUrl": "https://teste.com",
+    "modelName": "zklfasd_3lkne",
+    "modelLabel": "TARGET - Meu Modelo de teste P-2",
+    "apiKey": "key 1",
+    "priority": 2,
+    "profileId": "{{profileId}}"
+}
+
+
+> {%
+    client.test("id retornado", function() {
+        client.assert(response.body.id !== undefined, "response.body.id está vazio");
+    });
+
+    client.global.set("target_id", response.body.id);
+    client.global.set("target_profile_label", response.body.label);
+    client.global.set("target_pri", 1);
+    client.global.set("target_profile_id", response.body.profileId);
+%}
+
+
+### 1.2 Criar  P-0
+POST {{host}}/Model
+Content-Type: application/json
+
+{
+    "baseUrl": "https://teste.com",
+    "modelName": "zklfasd_3lkne",
+    "modelLabel": "Meu Modelo de teste  P-0",
+    "apiKey": "key 1",
+    "priority": 0,
+    "profileId": "{{profileId}}"
+}
+
+
+### 1.3 Criar  P-1
+POST {{host}}/Model
+Content-Type: application/json
+
+{
+    "baseUrl": "https://teste.com",
+    "modelName": "zklfasd_3lkne",
+    "modelLabel": "Meu Modelo de teste  P-1",
+    "apiKey": "key 1",
+    "priority": 1,
+    "profileId": "{{profileId}}"
+}
+
+### 1.4 Criar  P-4
+POST {{host}}/Model
+Content-Type: application/json
+
+{
+    "baseUrl": "https://teste.com",
+    "modelName": "zklfasd_3lkne",
+    "modelLabel": "Meu Modelo de teste  P-4",
+    "apiKey": "key 1",
+    "priority": 4,
+    "profileId": "{{profileId}}"
+}
+
+### 1.5 Criar  P-3
+POST {{host}}/Model
+Content-Type: application/json
+
+{
+    "baseUrl": "https://teste.com",
+    "modelName": "zklfasd_3lkne",
+    "modelLabel": "Meu Modelo de teste  P-3",
+    "apiKey": "key 1",
+    "priority": 3,
+    "profileId": "{{profileId}}"
+}
+
+
+### 2 Mudar alvo para P-1
+PATCH  {{host}}/Model/{{target_id}}/Priority
+Content-Type: application/json
+
+{
+    "NewPriority": 1
+}
+
+
+> {%
+    console.log("Valide agora com e label")
+    console.log("Dê um GET, veja se o TARGET agora está com 1")
+    console.log("ID do alvo: " + client.global.get("target_id"))
+    console.log("LABEL do alvo: " + client.global.get("target_profile_label"))
+    console.log("ID do PROFILE(dif): " + client.global.get("profileId"))
+    console.log("ID do PROFILE(sec): " + client.global.get("target_profile_id"))
+%}
+

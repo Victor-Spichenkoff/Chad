@@ -16,13 +16,21 @@ public class ModelConfiguration: IEntityTypeConfiguration<Model>
         builder.Property(e => e.BaseUrl).IsRequired();
         builder.Property(e => e.ModelName).IsRequired();
         builder.Property(e => e.ModelLabel).IsRequired(false);
-        builder.Property(e => e.ApiKey).IsRequired();
+        builder.Property(e => e.EncryptedApiKey).IsRequired();
         builder.Property(e => e.Priority).IsRequired().HasDefaultValue(0);
         builder.Property(e => e.IsActive).IsRequired();
 
         builder.HasMany<Conversation>()
             .WithOne(e => e.DefaultModel)
             .HasForeignKey(e => e.DefaultModelId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.SetNull);
+
+        builder.HasOne<Profile>()
+            .WithMany()
+            .HasForeignKey(e => e.ProfileId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        builder.HasIndex(e => e.ModelLabel)
+            .IsUnique();
     }
 }

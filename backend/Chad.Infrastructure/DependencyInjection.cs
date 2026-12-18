@@ -1,4 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Chad.Application.Interfaces;
+using Chad.Infrastructure.Security;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -12,6 +15,15 @@ public static class DependencyInjection
             options.UseSqlite(configuration.GetConnectionString("DefaultConnection")));
 
 
+        // Criptografia
+        var keysPath = configuration["DataProtection:KeysPath"]
+                       ?? throw new InvalidOperationException("DataProtection:KeysPath não configurado");
+
+        services.AddDataProtection()
+            .PersistKeysToFileSystem(new DirectoryInfo(keysPath))// assim não perde ao rescrever
+            .SetApplicationName("ChadApi");
+
+        services.AddSingleton<ISecretProtector, DataProtectionSecretProtector>();
 
         return services;
     }

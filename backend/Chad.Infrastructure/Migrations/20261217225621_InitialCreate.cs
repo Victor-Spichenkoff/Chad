@@ -6,19 +6,25 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Chad.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class AddBaseEntitites : Migration
+    public partial class InitialCreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AlterColumn<Guid>(
-                name: "Id",
-                table: "Profiles",
-                type: "TEXT",
-                nullable: false,
-                oldClrType: typeof(long),
-                oldType: "INTEGER")
-                .OldAnnotation("Sqlite:Autoincrement", true);
+            migrationBuilder.CreateTable(
+                name: "Profiles",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                    Name = table.Column<string>(type: "TEXT", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "TEXT", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "INTEGER", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Profiles", x => x.Id);
+                });
 
             migrationBuilder.CreateTable(
                 name: "Models",
@@ -31,6 +37,9 @@ namespace Chad.Infrastructure.Migrations
                     ApiKey = table.Column<string>(type: "TEXT", nullable: false),
                     Priority = table.Column<int>(type: "INTEGER", nullable: false, defaultValue: 0),
                     IsActive = table.Column<bool>(type: "INTEGER", nullable: false),
+                    IsUserExclusive = table.Column<bool>(type: "INTEGER", nullable: false),
+                    ProfileId = table.Column<Guid>(type: "TEXT", nullable: false),
+                    ProfileId1 = table.Column<Guid>(type: "TEXT", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "TEXT", nullable: true),
                     IsDeleted = table.Column<bool>(type: "INTEGER", nullable: false)
@@ -39,6 +48,17 @@ namespace Chad.Infrastructure.Migrations
                 {
                     table.PrimaryKey("PK_Models", x => x.Id);
                     table.CheckConstraint("CK_Models_Priority_NonNegative", "Priority >= 0");
+                    table.ForeignKey(
+                        name: "FK_Models_Profiles_ProfileId",
+                        column: x => x.ProfileId,
+                        principalTable: "Profiles",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.SetNull);
+                    table.ForeignKey(
+                        name: "FK_Models_Profiles_ProfileId1",
+                        column: x => x.ProfileId1,
+                        principalTable: "Profiles",
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
@@ -69,7 +89,7 @@ namespace Chad.Infrastructure.Migrations
                         column: x => x.DefaultModelId,
                         principalTable: "Models",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.SetNull);
                     table.ForeignKey(
                         name: "FK_Conversations_Profiles_ProfileId",
                         column: x => x.ProfileId,
@@ -153,6 +173,28 @@ namespace Chad.Infrastructure.Migrations
                 table: "Messages",
                 column: "UsedModelId");
 
+            migrationBuilder.CreateIndex(
+                name: "IX_Models_ModelLabel",
+                table: "Models",
+                column: "ModelLabel",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Models_ProfileId",
+                table: "Models",
+                column: "ProfileId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Models_ProfileId1",
+                table: "Models",
+                column: "ProfileId1");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Profiles_Name",
+                table: "Profiles",
+                column: "Name",
+                unique: true);
+
             migrationBuilder.AddForeignKey(
                 name: "FK_Conversations_Messages_CurrentLeafId",
                 table: "Conversations",
@@ -178,14 +220,8 @@ namespace Chad.Infrastructure.Migrations
             migrationBuilder.DropTable(
                 name: "Models");
 
-            migrationBuilder.AlterColumn<long>(
-                name: "Id",
-                table: "Profiles",
-                type: "INTEGER",
-                nullable: false,
-                oldClrType: typeof(Guid),
-                oldType: "TEXT")
-                .Annotation("Sqlite:Autoincrement", true);
+            migrationBuilder.DropTable(
+                name: "Profiles");
         }
     }
 }
