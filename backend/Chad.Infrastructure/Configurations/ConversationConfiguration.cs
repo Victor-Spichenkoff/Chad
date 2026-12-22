@@ -14,6 +14,9 @@ public class ConversationConfiguration: IEntityTypeConfiguration<Conversation>
 
         builder.Property(e => e.Label).IsRequired();
 
+        // Mesmo usuário não pode repetir o Label da conversa, mas múltiplos podem
+        builder.HasIndex(e => new { e.Label, e.ProfileId }).IsUnique();
+
         builder.HasOne(e => e.Profile)
             .WithMany()
             .HasForeignKey(e => e.ProfileId)

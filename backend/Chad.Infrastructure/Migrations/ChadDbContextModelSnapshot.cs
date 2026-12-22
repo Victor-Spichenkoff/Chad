@@ -26,13 +26,10 @@ namespace Chad.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
-                    b.Property<Guid>("CurrentLeafId")
+                    b.Property<Guid?>("CurrentLeafId")
                         .HasColumnType("TEXT");
 
                     b.Property<Guid>("CurrentModelId")
-                        .HasColumnType("TEXT");
-
-                    b.Property<Guid>("DefaultModelId")
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("IsDeleted")
@@ -53,8 +50,6 @@ namespace Chad.Infrastructure.Migrations
                     b.HasIndex("CurrentLeafId");
 
                     b.HasIndex("CurrentModelId");
-
-                    b.HasIndex("DefaultModelId");
 
                     b.HasIndex("ProfileId");
 
@@ -207,19 +202,12 @@ namespace Chad.Infrastructure.Migrations
                     b.HasOne("Chad.Domain.Entities.Message", "CurrentLeaf")
                         .WithMany()
                         .HasForeignKey("CurrentLeafId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Chad.Domain.Entities.Model", "CurrentModel")
                         .WithMany()
                         .HasForeignKey("CurrentModelId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Chad.Domain.Entities.Model", "DefaultModel")
-                        .WithMany()
-                        .HasForeignKey("DefaultModelId")
-                        .OnDelete(DeleteBehavior.SetNull)
                         .IsRequired();
 
                     b.HasOne("Chad.Domain.Entities.Profile", "Profile")
@@ -231,8 +219,6 @@ namespace Chad.Infrastructure.Migrations
                     b.Navigation("CurrentLeaf");
 
                     b.Navigation("CurrentModel");
-
-                    b.Navigation("DefaultModel");
 
                     b.Navigation("Profile");
                 });

@@ -14,10 +14,24 @@ public class Conversation: BaseEntity
     public Guid CurrentModelId { get; private set; }
     public virtual Model CurrentModel { get; private set; } = null!;
 
-    public Guid DefaultModelId { get; private set; }
-    public virtual Model DefaultModel { get; private set; } = null!;
 
+    public Guid? CurrentLeafId { get; private set; }
+    public virtual Message? CurrentLeaf { get; private set; } = null!;
 
-    public Guid CurrentLeafId { get; private set; }
-    public virtual Message CurrentLeaf { get; private set; } = null!;
+    public Conversation(string label, Guid profileId, Guid currentModelId)
+    {
+        Label = label;
+        ProfileId = profileId;
+        Messages = null;
+        CurrentModelId = currentModelId;
+        CurrentLeafId = null;
+        CurrentLeaf = null;
+    }
+
+    public void Update(string label, Guid currentModelId, Guid? currentLeafId)
+    {
+        Label = label;
+        CurrentModelId = currentModelId;
+        CurrentLeafId = currentLeafId;
+    }
 }

@@ -1,0 +1,19 @@
+﻿### 1. Criar
+POST {{host}}/Conversation
+Content-Type: application/json
+x-profile-id: {{profileId}}
+
+
+{
+    "label": "Conversa de teste",
+    "currentModelId": "{{targetModelId}}"
+}
+
+> {%
+    client.global.set("id", response.body.id);
+
+    client.test("Deve retornar com ID", () => {
+        client.assert(response.body.id != null)
+    });
+%}
+

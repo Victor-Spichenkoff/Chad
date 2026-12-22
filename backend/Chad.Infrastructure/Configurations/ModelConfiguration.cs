@@ -20,10 +20,6 @@ public class ModelConfiguration: IEntityTypeConfiguration<Model>
         builder.Property(e => e.Priority).IsRequired().HasDefaultValue(0);
         builder.Property(e => e.IsActive).IsRequired();
 
-        builder.HasMany<Conversation>()
-            .WithOne(e => e.DefaultModel)
-            .HasForeignKey(e => e.DefaultModelId)
-            .OnDelete(DeleteBehavior.SetNull);
 
         builder.HasOne<Profile>()
             .WithMany()
