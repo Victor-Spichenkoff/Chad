@@ -2,6 +2,7 @@ using Asp.Versioning;
 using Chad.Application.DTOs.Conversation;
 using Chad.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Mvc;
+// using Microsoft.AspNetCore.Http;
 
 namespace Chad.API.Controllers.V1;
 
@@ -11,6 +12,8 @@ namespace Chad.API.Controllers.V1;
 public class ConversationController : ChadController
 {
     private readonly IConversationService _conversationService;
+    private readonly IMessageService _messageService;
+
 
     public ConversationController(IConversationService conversationService)
     {
@@ -53,4 +56,18 @@ public class ConversationController : ChadController
     {
         return Ok(await _conversationService.DeleteConversation(conversationId));
     }
+
+    // [HttpPost("{conversationId}/message")]
+    // public async Task Chat(Guid conversationId, [FromBody] ConversationChatDto chatDto, CancellationToken ct = default)
+    // {
+    //     return TypedResults.ServerSentEvents(ToEvents(_messageService.SendAsync(conversationId, chatDto.ModelId, chatDto.Text, ct)));
+    // }
+    //
+    // private static async IAsyncEnumerable<SseItem<object>> ToEvents(IAsyncEnumerable<string> chunks)
+    // {
+    //     await foreach (var chunk in chunks)
+    //         yield return new SseItem<object>(new { text = chunk }, "delta");
+    //
+    //     yield return new SseItem<object>(new { }, "done");
+    // }
 }

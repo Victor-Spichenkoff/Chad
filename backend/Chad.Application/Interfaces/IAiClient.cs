@@ -5,5 +5,10 @@ namespace Chad.Application.Interfaces;
 
 public interface IAiClient
 {
-    IAsyncEnumerable<string> StreamAsync(IEnumerable<MessageItem> history, CancellationToken ct);
+    /*
+     * Enviar histórico junto, limitar em quantas mensagens quiser antes de colocara qui
+     * Adicionar o HistoryChat
+     *
+     */
+    IAsyncEnumerable<string> StreamAsync(Model modelDetails, IEnumerable<MessageItem> history, CancellationToken ct);
 }

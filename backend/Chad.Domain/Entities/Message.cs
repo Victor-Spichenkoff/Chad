@@ -4,8 +4,8 @@ public class Message: BaseEntity
 {
     public string Content { get; private set; } = null!;
     public string Role { get; private set; } = null!;
-    public string? PromptTokens { get; private set; }
-    public string? CompletionTokens { get; private set; }
+    public int? PromptTokens { get; private set; }
+    public int? CompletionTokens { get; private set; }
     public MessageStatus Status { get; private set; } = MessageStatus.Ok;
 
     public Guid ConversationId { get; private set; }
@@ -20,7 +20,7 @@ public class Message: BaseEntity
 
     public Message() { }
 
-    public Message(string content, string role, string promptTokens, string completionTokens,  Guid conversationId, Guid usedModelId, Guid? parentId, MessageStatus? status)
+    public Message(string content, string role, int promptTokens, int completionTokens,  Guid conversationId, Guid usedModelId, Guid? parentId, MessageStatus? status)
     {
         Content = content;
         Role = role;
@@ -32,10 +32,21 @@ public class Message: BaseEntity
             Status = (MessageStatus)status;
         UsedModelId = usedModelId;
     }
+
+    public void UpdateMessage(string newContent)
+    {
+        Content = newContent;
+    }
+
+    public void UpdateStatus(MessageStatus newStatus)
+    {
+        Status = newStatus;
+    }
 }
 
 public enum MessageStatus
 {
     Ok = 1,
     Error = 2,
+    Canceled = 3
 }

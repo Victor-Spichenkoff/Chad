@@ -1,4 +1,5 @@
 ﻿using Chad.Application.Interfaces;
+using Chad.Infrastructure.Client;
 using Chad.Infrastructure.Security;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
@@ -24,6 +25,7 @@ public static class DependencyInjection
             .SetApplicationName("ChadApi");
 
         services.AddSingleton<ISecretProtector, DataProtectionSecretProtector>();
+        services.AddSingleton<IAiClient, OpenAiClient>();
 
         return services;
     }
