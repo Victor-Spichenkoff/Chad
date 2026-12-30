@@ -15,7 +15,7 @@ namespace Chad.Infrastructure.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "8.0.34");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
             modelBuilder.Entity("Chad.Domain.Entities.Conversation", b =>
                 {
@@ -52,6 +52,9 @@ namespace Chad.Infrastructure.Migrations
                     b.HasIndex("CurrentModelId");
 
                     b.HasIndex("ProfileId");
+
+                    b.HasIndex("Label", "ProfileId")
+                        .IsUnique();
 
                     b.ToTable("Conversations", (string)null);
                 });
