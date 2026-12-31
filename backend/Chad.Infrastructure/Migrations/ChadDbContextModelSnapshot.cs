@@ -65,8 +65,8 @@ namespace Chad.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("CompletionTokens")
-                        .HasColumnType("TEXT");
+                    b.Property<int?>("CompletionTokens")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Content")
                         .IsRequired()
@@ -84,8 +84,8 @@ namespace Chad.Infrastructure.Migrations
                     b.Property<Guid?>("ParentId")
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("PromptTokens")
-                        .HasColumnType("TEXT");
+                    b.Property<int?>("PromptTokens")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Role")
                         .IsRequired()
@@ -97,7 +97,7 @@ namespace Chad.Infrastructure.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("TEXT");
 
-                    b.Property<Guid>("UsedModelId")
+                    b.Property<Guid?>("UsedModelId")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
@@ -242,8 +242,7 @@ namespace Chad.Infrastructure.Migrations
                     b.HasOne("Chad.Domain.Entities.Model", "UsedModel")
                         .WithMany()
                         .HasForeignKey("UsedModelId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Conversation");
 

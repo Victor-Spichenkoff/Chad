@@ -11,8 +11,8 @@ public class Message: BaseEntity
     public Guid ConversationId { get; private set; }
     public virtual Conversation Conversation { get; private set; } = null!;
 
-    public Guid UsedModelId { get; private set; }
-    public virtual Model UsedModel { get; private set; } = null!;
+    public Guid? UsedModelId { get; private set; }
+    public virtual Model? UsedModel { get; private set; } = null!;
 
     public Guid? ParentId { get; private set; }
     public virtual Message? Parent { get; private set; }
@@ -20,7 +20,7 @@ public class Message: BaseEntity
 
     public Message() { }
 
-    public Message(string content, string role, int promptTokens, int completionTokens,  Guid conversationId, Guid usedModelId, Guid? parentId, MessageStatus? status)
+    public Message(string content, string role, Guid conversationId, Guid? parentId = null, MessageStatus status = MessageStatus.Ok, Guid? usedModelId = null,  int promptTokens=0, int completionTokens=0)
     {
         Content = content;
         Role = role;
@@ -48,5 +48,6 @@ public enum MessageStatus
 {
     Ok = 1,
     Error = 2,
-    Canceled = 3
+    Canceled = 3,
+    Streaming = 4
 }

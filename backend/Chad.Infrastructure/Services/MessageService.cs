@@ -7,6 +7,7 @@ using Chad.Domain.Exceptions;
 using Chad.Domain.Objects;
 using Chad.Infrastructure.Extensions.Repositories;
 using Microsoft.EntityFrameworkCore;
+using SQLitePCL;
 
 namespace Chad.Infrastructure.Services;
 
@@ -36,14 +37,12 @@ public class MessageService: IMessageService
         var lastMessage = await _context.Messages.GetLastMessage(conversationId, ct);
 
         var userMessage = new Message(
-            text,
-            "user",
-            0,
-            0,
-            conversationId,
-            model.Id,
-            lastMessage?.Id,
-            MessageStatus.Ok );
+                text,
+                "user",
+                conversationId,
+                lastMessage?.Id);
+
+
         // 🟢 salvar a pergunta
         await _context.AddAsync(userMessage, ct);
 
@@ -62,6 +61,12 @@ public class MessageService: IMessageService
 
         IEnumerable<MessageItem> history = [];
 
+        if(systemMessages.Count == 0)
+            systemMessages.Add(
+                new Message(
+                    "You are a helpful assistant. Use less than 1000 char. Answer the same language the other messages",
+                    "system",
+                    conversationId));
 
         foreach (var m in systemMessages)
         {
@@ -79,17 +84,13 @@ public class MessageService: IMessageService
             });
         }
 
-
-
         var answer = new Message(
             text,
             "assistant",
-            0,
-            0,
             conversationId,
-            model.Id,
-            userMessage.Id,
-            MessageStatus.Ok );
+            lastMessage?.Id,
+            MessageStatus.Streaming,
+            model.Id);
 
         await _context.AddAsync(answer, ct);
 
