@@ -1,4 +1,4 @@
-﻿using System.Runtime.CompilerServices;
+using System.Runtime.CompilerServices;
 using Chad.Application.DTOs.Message;
 
 namespace Chad.Application.Interfaces.Services;
@@ -12,7 +12,11 @@ public interface IMessageService: IScopedService
     // Pega as últimas 10 mensagens mais recentes apenas, ignora system messages
     public Task<IList<MessageResponse>> GetMessagesByConversation(Guid conversationId, int page, int take = 10);
 
-    public Task<MessageResponse> UpdateMessage(Guid conversationId, UpdateMessageRequest conversation);
+    public Task<MessageResponse> UpdateMessage(Guid messageId, UpdateMessageRequest message);
 
-    public Task<bool> DeleteMessage(Guid conversationId);
+    /*
+     * Deve deletar também os filhos daquela mensagem
+     * por hora, apenas usa o createdAt
+     */
+    public Task<bool> DeleteMessage(Guid messageId);
 }

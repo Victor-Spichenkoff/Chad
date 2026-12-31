@@ -1,4 +1,4 @@
-﻿using Chad.Domain.Entities;
+using Chad.Domain.Entities;
 
 namespace Chad.Application.DTOs.Message;
 
@@ -12,6 +12,8 @@ public class UpdateMessageRequest
 
 public class MessageResponse
 {
+    public Guid Id { get; private set; }
+    public Guid ConversationId { get; private set; }
     public string Content { get; private set; } = null!;
     public string Role { get; private set; } = null!;
     public int? PromptTokens { get; private set; }

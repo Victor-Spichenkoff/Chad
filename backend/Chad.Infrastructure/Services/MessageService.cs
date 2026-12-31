@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Text;
 using Chad.Application.DTOs.Message;
 using Chad.Application.Interfaces;
@@ -7,6 +7,8 @@ using Chad.Domain.Entities;
 using Chad.Domain.Exceptions;
 using Chad.Domain.Objects;
 using Chad.Infrastructure.Extensions.Repositories;
+using Chad.Infrastructure.Extensions;
+using Mapster;
 using Microsoft.EntityFrameworkCore;
 
 namespace Chad.Infrastructure.Services;
@@ -88,7 +90,7 @@ public class MessageService: IMessageService
             text,
             "assistant",
             conversationId,
-            lastMessage?.Id,
+            userMessage.Id,
             MessageStatus.Streaming,
             model.Id);
 
@@ -127,18 +129,49 @@ public class MessageService: IMessageService
         }
     }
 
-    public Task<IList<MessageResponse>> GetMessagesByConversation(Guid conversationId, int page, int take = 10)
+    public async Task<IList<MessageResponse>> GetMessagesByConversation(Guid conversationId, int page, int take = 10)
     {
-        throw new NotImplementedException();
+        return await _context.Messages
+            .AsNoTracking()
+            .Where(m => m.ConversationId == conversationId && !m.IsDeleted && m.Role != "system")
+            .OrderBy(m => m.CreatedAt)
+            .Skip(page * take)
+            .Take(take)
+            .ProjectToType<MessageResponse>()
+            .ToListAsync();
     }
 
-    public Task<MessageResponse> UpdateMessage(Guid conversationId, UpdateMessageRequest conversation)
+    public async Task<MessageResponse> UpdateMessage(Guid messageId, UpdateMessageRequest message)
     {
-        throw new NotImplementedException();
+        var foundMessage = await _context.Messages.GetByIdAsync(messageId);
+        if (foundMessage == null)
+            throw new NotFoundException("Message not found");
+
+        foundMessage.Update(
+            message.Content,
+            message.ParentId,
+            message.PromptTokens,
+            message.CompletionsToken);
+
+        var updated = await _context.UpdateAsync(foundMessage);
+        return updated.Adapt<MessageResponse>();
     }
 
-    public Task<bool> DeleteMessage(Guid conversationId)
+    public async Task<bool> DeleteMessage(Guid messageId)
     {
-        throw new NotImplementedException();
+        var message = await _context.Messages.GetByIdAsync(messageId);
+        if (message == null)
+            throw new NotFoundException("Message not found");
+
+        var messagesAfter = await _context.Messages.Where(m => m.CreatedAt > message.CreatedAt).ToListAsync();
+
+        message.Delete();
+        foreach (var m in messagesAfter)
+        {
+            m.Delete();
+        }
+
+
+        return ( await _context.SaveChangesAsync(CancellationToken.None)) > 0;
     }
 }
