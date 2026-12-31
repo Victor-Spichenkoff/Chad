@@ -5,7 +5,6 @@ using Chad.Application.Interfaces.Services;
 using Chad.Domain.Entities;
 using Chad.Domain.Exceptions;
 using Chad.Domain.Objects;
-using Chad.Infrastructure.Extensions;
 using Chad.Infrastructure.Extensions.Repositories;
 using Microsoft.EntityFrameworkCore;
 
@@ -23,15 +22,16 @@ public class MessageService: IMessageService
     }
 
 
-    public async IAsyncEnumerable<string> SendAsync(Guid conversationId, Guid modelId, string text, CancellationToken ct)
+    public async IAsyncEnumerable<string> SendAsync(Guid conversationId, string text, CancellationToken ct)
     {
-        var model = await _context.Models.GetByIdAsync(modelId, ct);
-        if (model == null)
-            throw new NotFoundException("Model not found");
-
-        var conversation = await _context.Conversations.GetByIdAsync(modelId, ct);
+        var conversation = await _context.Conversations
+            .Where(c => c.Id == conversationId)
+            .Include(c => c.CurrentModel)
+            .FirstOrDefaultAsync(ct);
         if (conversation == null)
             throw new NotFoundException("Conversation not found");
+
+        var model = conversation.CurrentModel;
 
         var lastMessage = await _context.Messages.GetLastMessage(conversationId, ct);
 
@@ -41,7 +41,7 @@ public class MessageService: IMessageService
             0,
             0,
             conversationId,
-            modelId,
+            model.Id,
             lastMessage?.Id,
             MessageStatus.Ok );
         // 🟢 salvar a pergunta
@@ -60,7 +60,8 @@ public class MessageService: IMessageService
             .OrderBy(m => m.Id)
             .ToListAsync(ct);
 
-        IEnumerable<MessageItem> history = null;
+        IEnumerable<MessageItem> history = [];
+
 
         foreach (var m in systemMessages)
         {
@@ -86,7 +87,7 @@ public class MessageService: IMessageService
             0,
             0,
             conversationId,
-            modelId,
+            model.Id,
             userMessage.Id,
             MessageStatus.Ok );
 

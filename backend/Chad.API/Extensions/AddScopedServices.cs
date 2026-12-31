@@ -1,6 +1,5 @@
 ﻿using Chad.Application.Interfaces.Services;
 using Chad.Infrastructure;
-using Chad.Infrastructure.Extensions;
 
 namespace Chad.API.Extensions;
 

@@ -5,6 +5,6 @@ namespace Chad.Application.Interfaces.Services;
 public interface IMessageService: IScopedService
 {
     public IAsyncEnumerable<string> SendAsync(
-        Guid conversationId,  Guid modelId, string text,
+        Guid conversationId,  string text,
         [EnumeratorCancellation] CancellationToken ct);
 }

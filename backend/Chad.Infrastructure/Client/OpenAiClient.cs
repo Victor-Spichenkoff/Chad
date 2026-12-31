@@ -17,15 +17,16 @@ public class OpenAiClient(ISecretProtector protector) : IAiClient
         IEnumerable<MessageItem> history,
         [EnumeratorCancellation] CancellationToken ct)
     {
+        var key = _protector.Unprotect(modelDetails.EncryptedApiKey);
         var client = new OpenAI.Chat.ChatClient(
             modelDetails.ModelName,
-            new ApiKeyCredential(_protector.Unprotect(modelDetails.EncryptedApiKey)),
+            new ApiKeyCredential(key),
             new OpenAIClientOptions { Endpoint = new Uri(modelDetails.BaseUrl) });
 
         var messages = new List<OpenAI.Chat.ChatMessage>();
 
         // a primeira mensagem é sempre do system
-        if(history.FirstOrDefault() != null)
+        if(history?.FirstOrDefault() != null)
             messages.Add(new SystemChatMessage(history?.FirstOrDefault()?.Message));
 
         foreach (var m in history)
@@ -33,6 +34,7 @@ public class OpenAiClient(ISecretProtector protector) : IAiClient
                 ? new UserChatMessage(m.Message)
                 : new AssistantChatMessage(m.Message));
 
+        // quebra aqui
         await foreach (var update in client.CompleteChatStreamingAsync(messages, cancellationToken: ct))
         foreach (var part in update.ContentUpdate)
             if (!string.IsNullOrEmpty(part.Text))
