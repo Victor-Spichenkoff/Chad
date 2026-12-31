@@ -42,6 +42,14 @@ public class Message: BaseEntity
     {
         Status = newStatus;
     }
+
+    public void Update(string newContent, Guid? parenteId = null, int? promptTokens = null, int? completionTokens = null)
+    {
+        Content = newContent;
+        ParentId =  parenteId;
+        PromptTokens = promptTokens;
+        CompletionTokens = completionTokens;
+    }
 }
 
 public enum MessageStatus

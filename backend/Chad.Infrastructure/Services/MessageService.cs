@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using System.Text;
+using Chad.Application.DTOs.Message;
 using Chad.Application.Interfaces;
 using Chad.Application.Interfaces.Services;
 using Chad.Domain.Entities;
@@ -7,7 +8,6 @@ using Chad.Domain.Exceptions;
 using Chad.Domain.Objects;
 using Chad.Infrastructure.Extensions.Repositories;
 using Microsoft.EntityFrameworkCore;
-using SQLitePCL;
 
 namespace Chad.Infrastructure.Services;
 
@@ -125,5 +125,20 @@ public class MessageService: IMessageService
             // ct - Pode ter cancelado, mas aqui quer forçar o salvamento
             await _context.SaveChangesAsync(CancellationToken.None);
         }
+    }
+
+    public Task<IList<MessageResponse>> GetMessagesByConversation(Guid conversationId, int page, int take = 10)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<MessageResponse> UpdateMessage(Guid conversationId, UpdateMessageRequest conversation)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<bool> DeleteMessage(Guid conversationId)
+    {
+        throw new NotImplementedException();
     }
 }
